@@ -23,8 +23,8 @@ T = {
   h1="Ayuda en Phoenix", skip="Ir al contenido", switch="Idioma / Language",
   lead="Ayuda en Phoenix reúne herramientas gratuitas, en español e inglés, para familias inmigrantes y personas que buscan ayuda en Phoenix y Arizona: tus derechos, DACA, la escuela, estafas, un familiar detenido y el calor.",
   who="Cada herramienta resume lo que dicen las fuentes oficiales y te lleva a ayuda gratuita. No damos asesoría legal. Son páginas sencillas que funcionan en el celular y no te piden nada.",
-  h_tools="Herramientas", h_jobs="Para quien busca trabajo", h_how="Cómo funciona",
-  how=["Es gratis. No hay cuentas, ni cookies, ni anuncios, ni rastreo.", "Lo que escribes en una herramienta no sale de tu aparato.", "Cada página dice de dónde salen sus datos y cuándo se revisaron.", "El texto en español todavía no lo ha revisado una persona hablante nativa."],
+  h_tools="Herramientas", h_jobs="Para quienes buscan trabajo", h_how="Cómo funciona",
+  how=["Es gratis. No hay cuentas, ni cookies, ni anuncios, ni rastreo.", "Lo que escribes en una herramienta no sale de tu teléfono o computadora.", "Cada página dice de dónde salen sus datos y cuándo se revisaron.", "El texto en español todavía no lo ha revisado una persona hablante nativa."],
   foot="Este sitio solo enlaza a otras páginas. Sin rastreo, sin cookies, sin anuncios. Está alojado en GitHub Pages, que puede guardar registros estándar de visitas que nosotros no podemos ver ni controlar.",
   ldname="Ayuda en Phoenix", itemname="Herramientas de Ayuda en Phoenix", href_suffix=""),
  "en": dict(lang="en", locale="en_US", alt="es_US", url=SITE + "en/", other=SITE,
@@ -42,7 +42,8 @@ T = {
 
 def card(s, L):
     n = s["title_" + L["lang"]]; l = s["line_" + L["lang"]]
-    return f'<li><a class="card" href="{SITE}{s["slug"]}/{L["href_suffix"]}"><span class="t">{E(n)}</span><span class="l">{E(l)}</span></a></li>'
+    suffix = "?lang=es" if (s["slug"] == "fresh-start-resume" and L["lang"] == "es") else L["href_suffix"]  # Fresh Start Resume opens in English unless told
+    return f'<li><a class="card" href="{SITE}{s["slug"]}/{suffix}"><span class="t">{E(n)}</span><span class="l">{E(l)}</span></a></li>'
 
 def page(L):
     tools = [s for s in sites if s["group"] == "tools"]; jobs = [s for s in sites if s["group"] == "jobs"]
@@ -50,7 +51,7 @@ def page(L):
         {"@type": "CollectionPage", "@id": L["url"] + "#page", "url": L["url"], "name": L["title"], "description": L["desc"], "inLanguage": L["lang"],
          "mainEntity": {"@id": L["url"] + "#list"}},
         {"@type": "ItemList", "@id": L["url"] + "#list", "name": L["itemname"], "numberOfItems": len(sites),
-         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": s["title_" + L["lang"]], "url": SITE + s["slug"] + "/" + L["href_suffix"]} for i, s in enumerate(tools + jobs)]}]}
+         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": s["title_" + L["lang"]], "url": SITE + s["slug"] + "/"} for i, s in enumerate(tools + jobs)]}]}
     es_on = ' aria-current="page"' if L["lang"] == "es" else ""; en_on = ' aria-current="page"' if L["lang"] == "en" else ""
     howli = "".join(f"<li>{E(x)}</li>" for x in L["how"])
     pre = "../" if L["lang"] == "en" else ""
@@ -162,7 +163,7 @@ def snippet(slug):
     items_en = ""
     for r in rel:
         s = by[r]
-        items_en += f'<a class="btn secondary" href="{SITE}{r}/?lang=en"><span lang="en">{E(s["title_en"])}</span></a>'
+        items_en += f'<a class="btn secondary" href="{SITE}{r}/?lang=en">{E(s["title_en"])}</a>'
     hub_es = f'<a class="btn secondary" href="{SITE}">Ayuda en Phoenix: todas las herramientas</a>'
     hub_en = f'<a class="btn secondary" href="{SITE}en/" lang="en">Help in Phoenix: all the tools</a>'
     es_block = f'<div class="es"><h2 id="mas-ayuda-h">Más ayuda</h2><p>Otras páginas gratuitas que te pueden servir.</p><div class="calls">{"".join(f"""<a class="btn secondary" href="{SITE}{r}/">{E(by[r]["title_es"])}</a>""" for r in rel)}{hub_es}</div></div>'
