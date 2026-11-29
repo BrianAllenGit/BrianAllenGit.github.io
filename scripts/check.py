@@ -17,6 +17,44 @@ def fetch(url):
     except urllib.error.HTTPError as e:
         return e.code, ""
 
+# Attributes that make the browser fetch or contact something. <a> and <area> href are navigation (the visitor
+# chooses to leave), so those are the only exempt ones: the tools link out to official sources on purpose.
+URL_ATTRS = ("src", "href", "action", "formaction", "data", "poster", "srcset", "imagesrcset", "ping", "background", "cite", "manifest", "longdesc")
+ATTR_RE = re.compile(r"""([^\s"'<>/=]+)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?""")
+TAG_RE = re.compile(r"""<([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>""")
+CSS_URL_RE = re.compile(r"""@import\s+(?:url\(\s*)?["']?([^"')\s;]+)|url\(\s*["']?([^"')\s]+)""", re.I)
+
+def is_off(u, host):
+    u = H.unescape(u).strip()
+    if u.startswith("//"): u = "https:" + u
+    m = re.match(r"(?i)^[a-z][a-z0-9+.-]*://([^/?#]*)", u)
+    return bool(m) and m.group(1).lower() != host.lower()
+
+def offhost_requests(page, host):
+    bad = []
+    def add(u):
+        if is_off(u, host): bad.append(H.unescape(u).strip())
+    def css(text):
+        for m in CSS_URL_RE.finditer(H.unescape(text)): add(m.group(1) or m.group(2))
+    page = re.sub(r"<!--.*?-->", "", page, flags=re.S)
+    for m in re.finditer(r"<style\b[^>]*>(.*?)</style>", page, re.S | re.I): css(m.group(1))
+    page = re.sub(r"<(script|style)\b([^>]*)>.*?</\1\s*>", r"<\1\2>", page, flags=re.S | re.I)
+    for m in TAG_RE.finditer(page):
+        tag = m.group(1).lower(); attrs = {}
+        for a in ATTR_RE.finditer(m.group(2)):
+            v = a.group(2) if a.group(2) is not None else a.group(3) if a.group(3) is not None else a.group(4) or ""
+            attrs[a.group(1).lower()] = v
+        for k, v in attrs.items():
+            if k == "style": css(v)
+            elif k in ("srcset", "imagesrcset"):
+                for part in v.split(","): add(part.strip().split(" ")[0])
+            elif k in URL_ATTRS:
+                if tag in ("a", "area") and k == "href": continue
+                add(v)
+            elif k == "content" and re.search(r"(?i)\burl\s*=", v):
+                add(re.split(r"(?i)\burl\s*=", v, 1)[1].strip(" '\""))
+    return bad
+
 def main(argv):
     base = None; path = None; args = []
     i = 0
@@ -55,12 +93,8 @@ def main(argv):
         try: json.loads(b); ok(True, "JSON-LD parses")
         except Exception as e: ok(False, f"JSON-LD parses: {e}")
     host = urllib.parse.urlparse(base).netloc if base else ""
-    bad = []
-    for m in re.finditer(r"<(?:script|link|img|iframe)\b[^>]*?\b(?:src|href)=\"(https?://[^\"]+)\"", page):
-        tag = m.group(0)
-        if tag.startswith("<link") and 'rel="stylesheet"' not in tag and 'rel="preload"' not in tag: continue
-        if urllib.parse.urlparse(m.group(1)).netloc != host: bad.append(m.group(1))
-    ok(not bad, "no off-host script, stylesheet, image or frame" + (": " + ", ".join(bad) if bad else ""))
+    bad = offhost_requests(page, host)
+    ok(not bad, "no off-host request (any tag, src/href/action/data/poster/srcset/content url=, //host, CSS @import and url())" + (": " + ", ".join(bad) if bad else ""))
     fails = 0
     for good, m in res:
         print(("PASS " if good else "FAIL ") + m)
