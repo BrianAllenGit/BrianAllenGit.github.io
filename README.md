@@ -1,28 +1,10 @@
-# Moon Jekyll Theme [![Donate](https://img.shields.io/badge/paypal-donate-blue.svg)](https://www.paypal.me/taylantatli/0usd)
-    
-######(If you like this theme or using it, please give a :star: for motivation.)
+# Ayuda en Phoenix / Help in Phoenix
 
-**[Moon](http://taylantatli.github.io/Moon)** is a minimal, one column jekyll theme.
+A static, bilingual hub that links to free public-good tools for Phoenix and Arizona. It only links: no analytics, no cookies, no third-party requests.
 
-## Features
-* Minimal, you can focus on your content
-* Responsive
-* Disqus integration
-* Syntax highlighting
-* Optional post image
-* Social icons
-* Page for sharing projects
-* Optional background image
-* Simple navigation menu
-* MathJax support
+- `data/sites.json` is the single source for the cards, the sitemap and `llms.txt`. `data/links.json` is the cross-link map each tool shows as "Más ayuda".
+- `python3 -I scripts/build.py` regenerates `index.html`, `en/index.html`, `sitemap.xml`, `llms.txt` and `snippets/`.
+- `scripts/check.sh <url>`, `scripts/check-sitemap.sh <sitemap>`, `scripts/check-links.sh <url>`, `scripts/test-check.sh` check head tags, sitemap URLs and links.
+- `scripts/render.sh` renders `og-hub.png` and the icons inside Docker.
 
-## Preview
-
-![screenshot of Moon](https://cloud.githubusercontent.com/assets/754514/14509720/61c61058-01d6-11e6-93ab-0918515ecd56.png)    
-![screenshot of Moon](https://cloud.githubusercontent.com/assets/754514/14509716/61ac6c8e-01d6-11e6-879f-8308883de790.png)
-
-See a [live version of Moon](http://taylantatli.github.io/Moon) hosted on GitHub.
-
-## Getting Started
-
-To learn how to install and use this theme check out the [Setup Guide](http://taylantatli.me/Moon/moon-theme/) for more information.
+MIT license.
