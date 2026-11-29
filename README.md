@@ -7,5 +7,6 @@ A static, bilingual hub that links to free public-good tools for Phoenix and Ari
 - `scripts/check.sh <url>`, `scripts/check-sitemap.sh <sitemap>`, `scripts/check-links.sh <url>`, `scripts/test-check.sh` check head tags, sitemap URLs and links.
 - `scripts/render.sh` renders `og-hub.png` and the icons inside Docker.
 - `404.html` is the bilingual not-found page GitHub Pages serves (no scripts, links to `/` and `/en/`).
+- `GZIP=1 scripts/audit.sh local <slug...>` runs Lighthouse (3 runs, medians), axe at 375 and 1280 in both languages and overflow checks in Docker against the sibling checkouts (`_hub`, `_404` or a tool folder name). Output goes to `audit-out/` (ignored by git).
 
 MIT license.
