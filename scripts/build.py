@@ -4,6 +4,7 @@ Standard library only. Run from the repo root: python3 -I scripts/build.py"""
 import json, html, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://camino.earth/"
+OUT2 = "https://azcourthelp.org/all-documents/published/eviction-2/accion-de-desalojo-formulario/876-04-hoja-de-informacion-legal-sobre-el-desalojo-de-vivienda/file"
 E = lambda s: html.escape(s, quote=True)
 sites = json.load(open(f"{ROOT}/data/sites.json", encoding="utf-8"))
 links = json.load(open(f"{ROOT}/data/links.json", encoding="utf-8"))
@@ -27,6 +28,7 @@ T = {
   out_note="Estas herramientas no son nuestras. Las hacen otras organizaciones y te llevan a su sitio.",
   out_name="AZ Eviction Help (Arizona Bar Foundation)", out_line="Si te llegó un aviso de desalojo o papeles de la corte: herramienta gratuita en español e inglés, del Arizona Bar Foundation. Los plazos son cortos, ábrela hoy.",
   out_href="https://azevictionhelp.org/es", out_tag="Sitio de otra organización, se abre en azevictionhelp.org",
+  out2_name="AZCourtHelp: hoja de información legal sobre el desalojo (español)", out2_line="Hoja oficial en español sobre la acción de desalojo de vivienda.", out2_tag="Documento de otra organización, se abre en azcourthelp.org",
   how=["Es gratis. No hay cuentas, ni cookies, ni anuncios, ni rastreo.", "Lo que escribes en una herramienta no sale de tu teléfono o computadora.", "Cada página dice de dónde salen sus datos y cuándo se revisaron.", "El texto en español todavía no lo ha revisado una persona hablante nativa."],
   foot="Este sitio solo enlaza a otras páginas. Sin rastreo, sin cookies, sin anuncios. Está alojado en GitHub Pages, que puede guardar registros estándar de visitas que nosotros no podemos ver ni controlar.",
   ldname="Ayuda en Phoenix", itemname="Herramientas de Ayuda en Phoenix", href_suffix=""),
@@ -41,6 +43,7 @@ T = {
   out_note="These tools are not ours. Other organizations run them and they open on their own site.",
   out_name="AZ Eviction Help (Arizona Bar Foundation)", out_line="If you got an eviction notice or court papers: a free tool in English and Spanish from the Arizona Bar Foundation. Deadlines are short, so open it today.",
   out_href="https://azevictionhelp.org/", out_tag="Another organization's site, opens at azevictionhelp.org",
+  out2_name="AZCourtHelp: eviction legal information sheet (Spanish)", out2_line="Official sheet in Spanish about the housing eviction action.", out2_tag="Another organization's document, opens at azcourthelp.org",
   how=["It is free. No accounts, no cookies, no ads, no tracking.", "What you type in a tool never leaves your device.", "Each page says where its facts come from and when they were checked.", "The Spanish text has not yet been read by a native speaker."],
   foot="This site only links to other pages. No tracking, no cookies, no ads. It is hosted on GitHub Pages, which may keep standard visit logs that we cannot see or control.",
   ldname="Help in Phoenix", itemname="Help in Phoenix tools", href_suffix="?lang=en"),
@@ -130,6 +133,7 @@ def page(L):
 <p>{E(L["out_note"])}</p>
 <ul class="cards">
 <li><a class="card" href="{L["out_href"]}" rel="noopener noreferrer"><span class="t">{E(L["out_name"])}</span><span class="l">{E(L["out_line"])}</span><span class="l">{E(L["out_tag"])}</span></a></li>
+<li><a class="card" href="{OUT2}" rel="noopener noreferrer"><span class="t">{E(L["out2_name"])}</span><span class="l">{E(L["out2_line"])}</span><span class="l">{E(L["out2_tag"])}</span></a></li>
 </ul>
 </section>
 <section aria-labelledby="h-how" class="panel">
