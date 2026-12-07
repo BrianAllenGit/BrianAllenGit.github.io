@@ -144,9 +144,14 @@ def url(loc, alts=True):
     a = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{h}" href="{hr}"/>' for h, hr in (("es", SITE), ("en", SITE + "en/"), ("x-default", SITE))) if alts else ""
     return f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>2026-11-28</lastmod>{a}\n  </url>\n"
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + url(SITE) + url(SITE + "en/")
-for s in sites: sm += f"  <url>\n    <loc>{SITE}{s['slug']}/</loc>\n  </url>\n"
+for s in sites:
+    u = f"{SITE}{s['slug']}/"
+    en = u + "?lang=en" if s["slug"] == "me-deben-mi-sueldo-az" else u
+    lm = f"\n    <lastmod>{s['checked']}</lastmod>" if s["checked"] else ""
+    sm += f'  <url>\n    <loc>{u}</loc>{lm}\n    <xhtml:link rel="alternate" hreflang="es" href="{u}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="{en}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="{u}"/>\n  </url>\n'
 write("sitemap.xml", sm + "</urlset>\n")
-write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended", "CCBot"]
+write("robots.txt", "User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}sitemap.xml\n")
 
 # llms.txt: factual, one line per tool, checked-on dates from each tool's docs/SOURCES.md
 lt = "# Ayuda en Phoenix / Help in Phoenix\n\n> A hub of free web tools in Spanish and English for people in Phoenix and Arizona: immigration rights, DACA renewal timing, school enrollment, notary fraud, a detained relative, heat, sober living and scam checks, and a resume builder. Each tool summarizes official sources, links to free help and says when its facts were checked. No tracking, no cookies, no ads, no accounts. Not legal advice.\n\n## Tools\n"
